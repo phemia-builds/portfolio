@@ -40,7 +40,7 @@
     document.querySelectorAll('[data-current-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 
     /* ---------- Hero headline rotator ---------- */
-    const swap = document.querySelector('.hero h1 .swap');
+    const swap = document.querySelector('.cover-lead h1 .swap, .hero h1 .swap');
     const dots = document.querySelectorAll('.rotator .dot');
     const pauseBtn = document.querySelector('.rotator .pause');
     if (swap && dots.length) {

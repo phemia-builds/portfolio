@@ -64,7 +64,8 @@
                     <a class="channel" href="https://www.instagram.com/founders.build/" target="_blank" rel="noopener"><span class="kicker">Founders Build</span><strong>@founders.build</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
                     <div class="channel" style="cursor:default"><span class="kicker">Based in</span><strong>Lusaka, Zambia &middot; CAT (UTC+2)</strong></div>
                 </div>
-                <form class="form reveal" name="contact" method="POST" data-netlify="true" netlify-honeypot="company-url" action="contact.html?sent=1">
+                <div class="form-wrap reveal">
+                <form class="form" id="contact-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="company-url" action="/contact.html?sent=1">
                     <input type="hidden" name="form-name" value="contact">
                     <p class="hidden"><label>Leave this empty <input name="company-url"></label></p>
                     <div class="row">
@@ -77,21 +78,72 @@
                             <option value="whatsapp">WhatsApp or payment integration</option>
                             <option value="ux">Product or UX design</option>
                             <option value="community">Speaking, mentoring or community</option>
-                            <option value="other">Something else</option>
+                            <option value="other">Other (tell me below)</option>
                         </select>
                     </label>
+                    <label id="other-wrap" hidden>What&rsquo;s it about?<input name="topic-other" id="topic-other" placeholder="A collaboration, an interview, a question&hellip;"></label>
                     <label>Tell me a little more<textarea name="message" required placeholder="What are you planning, and when?"></textarea></label>
-                    <button class="btn btn-primary" type="submit" style="justify-self:start">Send message <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-                    <p class="muted" id="sent-note" style="font-size:13px" hidden>Thank you! Your message is in. I&rsquo;ll get back to you soon.</p>
+                    <p class="form-error" id="form-error" role="alert" hidden>Your message didn&rsquo;t go through. Please try again, or reach me on <a href="https://wa.me/260762273483?text=Hi%20Euphemia%2C%20I%20found%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20about%20" target="_blank" rel="noopener">WhatsApp</a> or by <a href="mailto:euphemiachikungulu347@gmail.com">email</a>.</p>
+                    <button class="btn btn-primary" id="send-btn" type="submit" style="justify-self:start"><span>Send message</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
                 </form>
+                <div class="sent" id="sent" tabindex="-1" role="status" hidden>
+                    <span class="sent-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                    <h2>Message sent<span class="accent" id="sent-name"></span></h2>
+                    <p>Thank you for reaching out. Your message is with me, and I&rsquo;ll reply to the email you gave me, usually within a day.</p>
+                    <p class="muted">Need something sooner? WhatsApp is the fastest way to reach me.</p>
+                    <div class="sent-cta">
+                        <a class="btn btn-primary" href="https://wa.me/260762273483?text=Hi%20Euphemia%2C%20I%20found%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20about%20" target="_blank" rel="noopener">Chat on WhatsApp</a>
+                        <button class="btn btn-ghost" type="button" id="send-another">Send another message</button>
+                    </div>
+                </div>
+                </div>
             </div>
         </section>
         <script>
             (function () {
                 var q = new URLSearchParams(location.search);
-                var t = q.get('topic'), s = document.getElementById('topic');
-                if (t && s && s.querySelector('option[value="' + t + '"]')) s.value = t;
-                if (q.get('sent')) document.getElementById('sent-note').hidden = false;
+                var form = document.getElementById('contact-form');
+                var s = document.getElementById('topic');
+                var t = q.get('topic');
+                if (t && s.querySelector('option[value="' + t + '"]')) s.value = t;
+
+                var w = document.getElementById('other-wrap'), o = document.getElementById('topic-other');
+                function syncOther() { var on = s.value === 'other'; w.hidden = !on; o.required = on; if (!on) o.value = ''; }
+                s.addEventListener('change', syncOther); syncOther();
+
+                var sent = document.getElementById('sent'), err = document.getElementById('form-error');
+                var btn = document.getElementById('send-btn'), label = btn.querySelector('span');
+
+                function showSent(name) {
+                    document.getElementById('sent-name').textContent = name ? ', ' + name.split(' ')[0] + '.' : '.';
+                    form.hidden = true; sent.hidden = false;
+                    sent.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    sent.focus({ preventScroll: true });
+                }
+
+                if (q.get('sent')) showSent('');
+
+                form.addEventListener('submit', function (e) {
+                    if (!window.fetch) return;
+                    e.preventDefault();
+                    err.hidden = true;
+                    btn.disabled = true; label.textContent = 'Sending…';
+                    var data = new URLSearchParams(new FormData(form)).toString();
+                    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: data })
+                        .then(function (r) {
+                            if (!r.ok) throw new Error(r.status);
+                            showSent(form.querySelector('[name="name"]').value.trim());
+                            form.reset(); syncOther();
+                        })
+                        .catch(function () { err.hidden = false; })
+                        .finally(function () { btn.disabled = false; label.textContent = 'Send message'; });
+                });
+
+                document.getElementById('send-another').addEventListener('click', function () {
+                    sent.hidden = true; form.hidden = false;
+                    if (q.get('sent')) history.replaceState(null, '', location.pathname);
+                    form.querySelector('[name="name"]').focus();
+                });
             })();
         </script>
 

@@ -6,11 +6,12 @@
     /* ---------- Theme ---------- */
     const themeBtn = document.querySelector('.theme-toggle');
     if (themeBtn) {
+        const current = () => root.dataset.theme === 'dark' ? 'dark' : 'light';
         const sync = () => themeBtn.setAttribute('aria-label',
-            root.dataset.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+            current() === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
         sync();
         themeBtn.addEventListener('click', () => {
-            const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+            const next = current() === 'light' ? 'dark' : 'light';
             root.dataset.theme = next;
             try { localStorage.setItem('ec-theme', next); } catch (e) { }
             sync();

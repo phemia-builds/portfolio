@@ -184,15 +184,6 @@ p { margin: 0; }
 .issue a:hover strong, .issue a:hover svg { color: var(--accent); }
 .issue a:hover svg { transform: translate(3px, -3px); }
 
-/* ---------- Ticker ---------- */
-.ticker { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; padding: 18px 0; }
-.ticker-track { display: flex; width: max-content; animation: tick 38s linear infinite; }
-.ticker:hover .ticker-track { animation-play-state: paused; }
-.ticker span { font: 700 clamp(22px, 2.6vw, 32px)/1 var(--display); letter-spacing: -0.02em; white-space: nowrap; padding-right: 34px; display: inline-flex; align-items: center; gap: 34px; }
-.ticker span::after { content: "✦"; color: var(--accent); font-size: .6em; }
-.ticker span:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--text); }
-@keyframes tick { to { transform: translateX(-50%); } }
-
 /* ==========================================================================
    CHAPTERS
    ========================================================================== */
@@ -357,11 +348,10 @@ p { margin: 0; }
 
 /* ---------- Footer (colophon) ---------- */
 .site-footer { margin-top: 110px; border-top: 1px solid var(--line); padding: 34px 0 100px; font-size: 13px; color: var(--muted); }
-.colophon { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 30px; align-items: start; }
+.colophon { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px 30px; align-items: flex-start; }
 .colophon strong { display: block; color: var(--text); font: 700 16px var(--display); }
 .colophon nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .colophon a:hover { color: var(--text); }
-.colophon .set { font-family: var(--mono); font-size: 11.5px; line-height: 1.7; text-transform: uppercase; letter-spacing: .05em; }
 
 /* ---------- WhatsApp ---------- */
 .wa {
@@ -493,7 +483,7 @@ p { margin: 0; }
     .toc a p { display: none; }
     .hello-photo { min-height: 340px; }
     .photo-card { position: static; max-width: 380px; }
-    .colophon { grid-template-columns: 1fr; gap: 18px; }
+    .colophon { flex-direction: column; gap: 18px; }
     .case { grid-template-columns: 1fr; gap: 10px; }
 }
 
